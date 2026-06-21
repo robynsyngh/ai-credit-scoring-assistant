@@ -1,0 +1,22 @@
+{
+  "name": "@credit-scoring/scoring-rules",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "clean": "rimraf dist .turbo"
+  },
+  "dependencies": {
+    "@credit-scoring/shared-types": "*"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.5",
+    "tsx": "^4.16.2",
+    "typescript": "^5.4.5"
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "info": {
+    "name": "AI Credit Scoring Assistant",
+    "description": "Sample collection for the AI Credit Scoring Assistant API. Run Login first to set {{token}}, then use protected endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "userId", "value": "demo-user-1" },
+    { "key": "token", "value": "" },
+    { "key": "applicantId", "value": "1" },
+    { "key": "assessmentId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.token) {",
+                  "  pm.collectionVariables.set('token', json.token);",
+                  "  pm.collectionVariables.set('userId', json.userId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"password\": \"demo\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Applicants",
+      "item": [
+        {
+          "name": "Create Applicant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.id) { pm.collectionVariables.set('applicantId', json.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Aisha Khan\",\n  \"incomeType\": \"FREELANCE\",\n  \"monthlyIncome\": 5200,\n  \"monthlyExpenses\": 2100,\n  \"billPaymentRate\": 96,\n  \"loanEnquiries\": 0,\n  \"avgBalance\": 8200,\n  \"existingMonthlyDebt\": 300,\n  \"transactions\": [\n    { \"month\": \"2026-04\", \"inflow\": 5100, \"outflow\": 2050 },\n    { \"month\": \"2026-05\", \"inflow\": 5300, \"outflow\": 2150 },\n    { \"month\": \"2026-06\", \"inflow\": 5200, \"outflow\": 2100 }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/applicants", "host": ["{{baseUrl}}"], "path": ["applicants"] }
+          }
+        },
+        {
+          "name": "List Applicants",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/applicants", "host": ["{{baseUrl}}"], "path": ["applicants"] }
+          }
+        },
+        {
+          "name": "Get Applicant",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/applicants/{{applicantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["applicants", "{{applicantId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assessments",
+      "item": [
+        {
+          "name": "Run Assessment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.id) { pm.collectionVariables.set('assessmentId', json.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/assessments/{{applicantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "{{applicantId}}"]
+            }
+          }
+        },
+        {
+          "name": "List Assessments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/assessments", "host": ["{{baseUrl}}"], "path": ["assessments"] }
+          }
+        },
+        {
+          "name": "Fairness Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/assessments/fairness",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "fairness"]
+            }
+          }
+        },
+        {
+          "name": "Get Assessment",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/assessments/{{assessmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "{{assessmentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Ask Question",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Why was this customer marked medium risk?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/assessments/{{assessmentId}}/ask",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "{{assessmentId}}", "ask"]
+            }
+          }
+        },
+        {
+          "name": "What-If Simulate",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monthlyIncome\": 6000,\n  \"monthlyExpenses\": 1800,\n  \"avgBalance\": 9000,\n  \"billPaymentRate\": 99,\n  \"existingMonthlyDebt\": 500\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/assessments/{{applicantId}}/simulate",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "{{applicantId}}", "simulate"]
+            }
+          }
+        },
+        {
+          "name": "Download PDF Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/assessments/{{assessmentId}}/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "{{assessmentId}}", "report"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
